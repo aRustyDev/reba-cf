@@ -10,9 +10,11 @@ sequenceDiagram
   participant E as Evaluator
   C->>A: Write schema and grant with request keys
   A->>G: Verify graph and operation scope
-  G-->>C: Commit and return grant revision r1
+  G-->>A: Committed grant receipt and revision r1
+  A->>A: Recheck scope and control generation
+  A-->>C: Authorized grant receipt and revision r1
   C->>A: Check at least as fresh as r1
-  A->>G: Select one retained revision
+  A->>G: Validate retained r1 token and select current safe head >= r1
   G->>E: Evaluate schema and tuples at revision
   E-->>G: Allow at selected revision
   G-->>A: Decision and checked revision
@@ -20,9 +22,11 @@ sequenceDiagram
   A-->>C: Authorized allow and checked revision
   C->>A: Revoke with request key
   A->>G: Atomically commit deletion and receipt
-  G-->>C: Revocation revision r2
+  G-->>A: Committed revoke receipt and revision r2
+  A->>A: Recheck scope and control generation
+  A-->>C: Authorized revoke receipt and revision r2
   C->>A: Check at least as fresh as r2
-  A->>G: Select revision >= r2
+  A->>G: Validate retained r2 token and select current safe head >= r2
   G->>E: Evaluate at selected revision
   E-->>G: Deny at selected revision
   G-->>A: Decision and checked revision
