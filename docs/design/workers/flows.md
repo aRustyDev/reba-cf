@@ -114,7 +114,7 @@ sequenceDiagram
  participant G as Graph
  participant K as Control
  D->>A: Authenticated private binding and verified principal assertion
- A->>A: Derive tenant and operation scope; reject spoofed claims
+ A->>A: Derive tenant and operation scope and reject spoofed claims
  A->>G: Scoped current check
  G->>G: Select current safe head
  G-->>A: Decision and revision
