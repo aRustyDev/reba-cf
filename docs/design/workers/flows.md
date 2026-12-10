@@ -79,10 +79,10 @@ flowchart TD
  Q -->|authorized| P[Emit full-revision checkpoint]
  P --> W{Window expired or disconnected?}
  W -->|no| H
- W -->|yes| Z[Resume after last released checkpoint; duplicates possible]
+ W -->|yes| Z[Resume after subscriber received and persisted checkpoint]
 ```
 
-A fence after the final frame but before checkpoint release suppresses that checkpoint; resume from the preceding released checkpoint and replay frames as needed. Already authorized bytes may reach the client after the fence. An expired or foreign cursor requires rebootstrap; slow consumers and budget exhaustion must not look like complete results.
+A fence after the final frame but before checkpoint release suppresses that checkpoint; resume strictly after the last complete checkpoint the subscriber received and persisted. Server release does not prove receipt; a lost checkpoint may replay whole or partial batches. Already authorized bytes may reach the client after the fence. An expired or foreign cursor requires rebootstrap; slow consumers and budget exhaustion must not look like complete results.
 
 ## Recovery, handover and state
 
