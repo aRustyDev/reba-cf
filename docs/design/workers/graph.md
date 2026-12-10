@@ -1,0 +1,19 @@
+# Graph authority specification
+
+Status: proposed private SQLite Durable Object per independent graph; owner open. The Admission binding is its only proposed customer entrypoint. It verifies envelope version, authenticated principal, graph, epoch, RPC scope, control generation and resource limits before any read, write or receipt lookup. Operator operations come from independently authenticated [Control](control.md); direct public graph methods are not exposed. See [Admission](admission.md), [evaluator](evaluator.md) and [flows](flows.md).
+
+## Operations and authority
+
+Private logical operations are `writeSchema`, `readSchema`, `writeRelationships`, `check`, `checkBulk`, `readRelationships`, `lookupResources` and `watch`; exact wire ABI is not chosen. Schema, tuple versions, visible head, staged intent, ordered history, request digest and receipts belong to this graph's SQLite transaction boundary. No cross-graph, Control, R2 or Deja transaction is assumed. Validate schema, constraints and batch preconditions before mutation; failures leave the visible head unchanged. One pending production mutation per graph is staged invisibly pending the [seal protocol](control.md#seal-and-handover); finalize atomically makes it visible with its original receipt. PoC/local acknowledgment proves only the local storage boundary.
+
+Mutation keys are scoped to graph, logical epoch, stable authenticated principal and RPC. A matching canonical decoded-body digest returns the original receipt within proposed 24-hour retention; changed body conflicts, missing key is rejected, and expired receipt absence does not establish failure. Authenticate and authorize before lookup. Restore preserves original scope, digest, revision and receipt. Recheck control generation and caller scope on admission and on result release via Admission.
+
+## Reads and stream
+
+Opaque signed, versioned tokens bind graph, dataset epoch and revision; routing generation is separate. Fully consistent and omitted/minimize-latency select current safe head. At-least-as-fresh first validates a retained own token and selects current safe head at or above it. Exact selects its retained revision and can legitimately return an old allow; it cannot authorize a current Deja write. Reject foreign, invalid, future and expired tokens without downgrade. Pin schema, tuples and evaluator to one revision; bulk shares that revision. List and lookup cursors bind graph, epoch, filters, ordering and revision; reject mismatches or expired history. An empty list succeeds, lookup finds reachable resources and point check can deny a no-edge ID.
+
+Watch reads only committed ordered history, has bounded windows and release authorization for each frame; checkpoint/cursor can advance past a revision only after its entire batch is complete. Ambiguous delivery can replay; resume exclusively after the last complete cursor, and expired cursors require rebootstrap. Retention, backpressure and max graph/traversal budgets need W-010/W-011/W-016 and hosted qualification. Invalid, conditional, incomplete, unavailable and budget outcomes never silently become allow.
+
+## Operations and evidence
+
+Restart and dropped-reply tests must preserve head and scoped receipts; foreign writer and graph, failed preconditions, stale-token-after-revoke and cursor misuse must fail safely. Record revision, environment and redacted outcome counts without exposing raw graph data or bearer tokens; telemetry policy and limits are open. Recovery restores a verified snapshot and sealed tail with independent receipt comparison before reopening; corrupt or incomplete chains remain fenced. Bootstrap via Control with scoped binding and independent key custody; teardown drains and reconciles and retains recovery evidence according to an approved policy, then verifies supported deletion. No implementation, persisted state or hosted recovery exists at the seed.
