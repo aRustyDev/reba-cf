@@ -11,3 +11,17 @@
 | [Cloudflare TCP sockets](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/) and [Spectrum Workers](https://developers.cloudflare.com/spectrum/), [Containers](https://developers.cloudflare.com/containers/) | Provider information; the phase plan identifies Spectrum → Worker raw TCP → Container as public beta. Account entitlement, supported protocol behavior, lifecycle and limits require current account-specific qualification. | Native gRPC is separate [W-019](https://github.com/aRustyDev/reba-cf/issues/14); historical private-beta wording is not a present guarantee. HTTP/JSON does not establish native gRPC or Watch compatibility. |
 
 The snapshot's original issues and blockers retain the upstream links. Historical client and route descriptions are hypotheses until W-001 records reproducible versions, environment, fixtures and results. Official provider claims and dated exact capability evidence will be checked during decomposition, not inferred from this initial sketch.
+
+## Provider evidence
+
+The phase 2 analysis checked the following official documentation on 2026-12-09. These sources describe platform interfaces, not an account entitlement, tested deployment, cross-service transaction or recovery guarantee.
+
+| Candidate | Evidence and scope | Qualification needed |
+| --- | --- | --- |
+| Graph authority | [DO SQLite storage](https://developers.cloudflare.com/durable-objects/api/sqlite-storage-api/); compare [D1 sessions and replication](https://developers.cloudflare.com/d1/best-practices/read-replication/). | Validate transaction boundaries, retained revisions, scale and failure behavior under the intended workload; D1 sessions alone do not prove equivalent semantics. |
+| Redo and fencing | [R2 consistency](https://developers.cloudflare.com/r2/reference/consistency/) and [conditional operations](https://developers.cloudflare.com/r2/api/s3/conditional-operations/). | Verify encrypted chain, conditional head, ambiguous responses, key recovery and independent primary-loss restoration in the actual account. |
+| Derived delivery | [Queues delivery guarantees](https://developers.cloudflare.com/queues/reference/delivery-guarantees/) and [K2 limits](https://developers.cloudflare.com/k2/platform/limits/). | Neither is commit authority; test duplicate delivery, ordering assumptions and current account limits before using either. |
+| Runtime | [Workers WebAssembly](https://developers.cloudflare.com/workers/runtime-apis/webassembly/). | Measure bounded Rust/Wasm against TypeScript and native oracle, including ABI and runtime limits. |
+| Native gRPC | [Inbound bidirectional gRPC example](https://developers.cloudflare.com/workers/examples/bidirectional-grpc/). | The public-beta Spectrum → Worker raw TCP → Container path is separate from HTTP/JSON. W-019 must qualify account availability, protocol, streaming, client interoperability, resource lifecycle and limits; do not infer support from the example alone. |
+
+Workflow orchestration and revision-qualified KV caching remain candidate roles; their exact platform guarantees, costs, scopes and operational limits require dated verification during the relevant stage. The analysis also does not establish independent deletion, recovery or quota availability.

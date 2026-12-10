@@ -1,6 +1,6 @@
 # Melange: initial architecture and seams
 
-Status: phase 1 proposal, 2026-12-09. The seeded repository at `142adc43d19aaa08552afda4c7676b80022a288` contains no implementation or hosted proof. This corpus is an initial assessment, not a reviewed deployment design. Owners of all open decisions are unassigned.
+Status: phase 3 revised proposal, 2026-12-09. The seeded repository at `142adc43d19aaa08552af5da4c7676b80022a288` contains no implementation or hosted proof. This candidate awaits independent phase 3 review; it is not a reviewed deployment design. Owners of all open decisions are unassigned.
 
 - [Source and evidence ledger](sources.md)
 - [Operation seams and system design](seams.md)

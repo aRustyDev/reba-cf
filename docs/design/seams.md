@@ -1,16 +1,16 @@
-# Initial operation seams
+# Revised operation seams
 
-This is a proposed logical decomposition, not a commitment to independent deployables. One graph Durable Object (DO) owns each independent graph's authority; graph-wide transactional state is not split across Workers. No cross-object atomicity is assumed.
+This is a proposed deployment and logical decomposition, not a claim of deployed services. One graph Durable Object (DO) owns each independent graph's authority; graph-wide transactional state is not split across Workers. No cross-object atomicity is assumed.
 
 ```mermaid
 flowchart LR
   Client[Authenticated client] -->|HTTP JSON| Ingress[Admission and routing Worker]
   Deja[Deja policy adapter: provisional] -->|scoped private binding| Ingress
-  Ingress -->|verified graph and operation| Graph[Graph DO: SQLite authority]
-  Graph -->|revision-pinned reads| Eval[Evaluator: TypeScript host and candidate Rust Wasm]
+  Ingress -->|verified graph and operation| Graph[Graph DO: SQLite authority and embedded evaluator]
+  Graph -->|bounded immutable revision| Eval[Pure evaluator: TypeScript or Rust Wasm]
   Operator[Independent operator access] --> Control[Operator lifecycle and recovery]
   Control -->|fenced authority| Graph
-  Graph -. future sealed recovery .-> Recovery[Separate recovery storage]
+  Graph -. proposed encrypted redo .-> Recovery[R2: immutable redo and conditional head]
 ```
 
 | Operation and source | Caller / boundary | Owner and authoritative outcome | Failure and unresolved question |
@@ -28,3 +28,27 @@ Admission verifies identity, graph and operation scopes before invoking a privat
 C-001's historical Go/Wasm spike is superseded as a future language choice. Compare a bounded Rust/Wasm evaluator with a TypeScript host and the pinned native Go oracle using identical synthetic workloads; measure correctness, startup, CPU, memory and serialization. No performance or compatibility result is established.
 
 Bootstrap, lifecycle and cleanup must not depend on the policy service it bootstraps: a separately authorized operator provisions isolated account resources and bindings, supplies scoped secrets, verifies a first synthetic operation, and can fence, roll back, revoke and remove resources with readback. Exact account tier, permissions, provider coverage, retention/deletion guarantees and independent recovery are unqualified. Where self-service cannot be proven, narrow or defer the affected capability; local deletion is not evidence of provider-side disposal.
+
+## Candidate deployment and alternatives
+
+The initial serving candidate is one admission Worker, private graph DO instances with a bounded pure evaluator embedded at one immutable revision, and a separately authenticated control DO for routing, credential generation and lifecycle. The graph transaction owns schema, tuples, revisions, staged intent, receipts and ordered history. Control, graph, R2 and Deja D1 have separate transaction boundaries. Routing is a proposal and service bindings carry scoped caller context, never an unverified graph claim. Admission and graph both enforce scope; independent operator credentials can restore or fence the system without policy evaluation.
+
+A separately deployed evaluator might isolate CPU and releases, but introduces revision serialization, copies, deployment skew and another failure boundary; measure it before splitting. D1 sessions are an alternative storage design, not evidence of an equivalent single-graph transaction and consistency contract. A graph DO is a candidate atomic authority, not proof of account-scale capacity or disaster recovery. Bound graph traversal, concurrency and Watch; qualify graph size, hotspots and budget failure. Compare retained-snapshot and transaction semantics before choosing a different authority.
+
+Queues and K2 may carry derived fan-out or wake-ups, never mutation commit or Watch authority. Their delivery and ordering do not establish cross-store exactly-once processing. Workflows may orchestrate idempotent fenced recovery, not own the commit; KV can cache only reconstructible data tagged with graph, epoch and revision. A cache miss or stale entry cannot downgrade requested freshness. See [provider evidence](sources.md#provider-evidence) for the dated inputs and qualification limits.
+
+At result or Watch-frame release, recheck caller scope and the relevant authority and credential generation. A frame already authorized and emitted before a fence may arrive afterwards; strict drain is a separate end-to-end guarantee, requiring a defined fence, delivery boundary and proof. Bulk decisions share one selected revision. Typed conditional, invalid-token, expired, unavailable and budget outcomes are distinct from allow and deny; never turn an evaluator failure into an allow.
+
+## Proposed recovery protocol
+
+Production recovery is a conditional design for W-013–W-015, not a property of the local transaction. With a current control generation, stage one mutation and its original idempotency key, digest and receipt invisibly in the graph. Encrypt an immutable redo record with an authenticated chain, then conditionally advance a generation-bound R2 head. Only after that succeeds may the graph finalize the revision, make it visible and acknowledge the write. No atomic transaction spans those stores. Secret/key ownership, key rotation, R2 permissions, conditional writes and durability assumptions require qualification.
+
+On ambiguous failure, keep the graph fenced while reconciling graph state, control generation and sealed head. A sealed but unfinalized head is replayed idempotently before reopening; an orphan redo is not an acknowledged success. Missing, corrupt, incomplete or mismatched chains and stale generations remain fenced. Recovery must preserve revision, request identity and original receipt, and independently verify a post-backup revoke and receipt after replacing a lost primary. Same-object point-in-time recovery is not evidence of independent replacement. The historical proposed zero acknowledged-write loss and 60-minute recovery target apply only within its bounded survivor fault model; neither is measured or accepted here.
+
+## Evaluator qualification
+
+Compare a bounded Rust/Wasm evaluator hosted in TypeScript with a TypeScript evaluator against the pinned native Go oracle. Use matching schema, graph, caveat and error fixtures; measure parity, ABI serialization, cold/warm startup, CPU, latency and memory in paired local and hosted runs. The native Go process is an oracle, not a proposed Wasm runtime. Wasm size, host limits, schema support and deployment skew remain open; do not infer performance or compatibility before W-001 and the comparison are run.
+
+## Independent bootstrap and retirement
+
+A separately authenticated operator establishes account/tier and state backend, provisions isolated graph/control resources and private bindings, supplies scoped secrets, then runs synthetic smoke checks before enabling traffic. For rollback, fence admission, resolve in-flight writes and delivery, revoke scoped credentials, restore a verified authority and test fresh denial. For teardown, drain and reconcile, revoke access, remove temporary resources and independently read back supported deletion state. Exact actor permissions, provider APIs, quotas, secret recovery and deletion guarantees require account-specific self-service qualification. Where provider-only intervention is necessary, defer or narrow that capability; no Support dependency or provider-side disposal is assumed.
