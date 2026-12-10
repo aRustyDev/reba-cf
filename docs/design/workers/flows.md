@@ -4,7 +4,8 @@ All diagrams are proposed; no implementation or hosted evidence exists. [Admissi
 
 ```mermaid
 flowchart LR
- C[Client or Deja adapter] --> A[Public HTTP Admission]
+ C[Authenticated HTTP client] -->|public HTTP| A[Admission Worker]
+ D[Deja adapter] -->|authenticated scoped private binding| A
  A -->|scoped envelope| G[Private Graph DO]
  G --> E[Embedded bounded evaluator]
  E --> G
@@ -12,6 +13,7 @@ flowchart LR
  A -->|release check| K[Independent Control DO]
  K --> A
  A -->|authorized result| C
+ A -->|authorized result| D
  O[Independent operator] --> K
  K -->|fenced lifecycle| G
  G -. encrypted redo and head CAS .-> R[R2 recovery journal]
@@ -65,19 +67,22 @@ A local PoC may instead acknowledge its local SQLite transaction and cannot clai
 ```mermaid
 flowchart TD
  S[Authorized Watch request] --> V[Validate scope, cursor and retained revision]
- V --> H[Read complete committed revision batch]
- H --> F[Recheck scope and generations at each frame release]
- F -->|authorized| D[Emit frame]
- F -->|fenced or revoked| X[Stop unsent frames]
- D --> B{Batch complete?}
- B -->|yes| P[Release checkpoint after full batch]
- B -->|no| H
+ V --> H[Read next committed revision batch]
+ H --> N[Select next frame in batch]
+ N --> F[Recheck scope and generations for frame]
+ F -->|authorized| D[Emit frame and advance frame position]
+ F -->|fenced or revoked| X[Stop unsent frames and checkpoint]
+ D --> B{More frames in batch?}
+ B -->|yes| N
+ B -->|no| Q[Independently recheck checkpoint release]
+ Q -->|fenced or revoked| X
+ Q -->|authorized| P[Emit full-revision checkpoint]
  P --> W{Window expired or disconnected?}
  W -->|no| H
- W -->|yes| Z[Resume after last complete cursor; duplicates possible]
+ W -->|yes| Z[Resume after last released checkpoint; duplicates possible]
 ```
 
-Already authorized bytes may reach the client after the fence. An expired or foreign cursor requires rebootstrap; slow consumers and budget exhaustion must not look like complete results.
+A fence after the final frame but before checkpoint release suppresses that checkpoint; resume from the preceding released checkpoint and replay frames as needed. Already authorized bytes may reach the client after the fence. An expired or foreign cursor requires rebootstrap; slow consumers and budget exhaustion must not look like complete results.
 
 ## Recovery, handover and state
 
@@ -108,8 +113,10 @@ sequenceDiagram
  participant A as Admission
  participant G as Graph
  participant K as Control
- D->>A: Scoped current check
- A->>G: Select current safe head
+ D->>A: Authenticated private binding and verified principal assertion
+ A->>A: Derive tenant and operation scope; reject spoofed claims
+ A->>G: Scoped current check
+ G->>G: Select current safe head
  G-->>A: Decision and revision
  A->>K: Authorize result release
  K-->>A: Authorized
