@@ -29,3 +29,8 @@ Workflow, Queue/K2, revision-qualified reconstructible KV, D1 alternatives and n
 | Encryption/signing keys and scoped credentials: independent custodian, secret system and runtime binding | Secret; no plaintext logs. Key custody, issuance, rotation, revocation, recovery and disposal require qualification; key destruction can prevent restore. |
 
 [DO data location](https://developers.cloudflare.com/durable-objects/reference/data-location/) describes identifier logs outside a selected jurisdiction for billing/debugging; it does not prove end-to-end residency. Region, telemetry, R2, clients and recovery copies need separate evidence. The proposed RPO zero acknowledged writes and RTO 60 minutes apply only to the bounded primary-loss model with journal, keys and control surviving; neither is measured. Preserve retention and legal holds during cleanup.
+
+<!-- OBS-v1 -->
+## Worker observability acceptance
+
+Carry opaque correlation across the listed boundaries. Inspect automatic capture, exports and retry links with synthetic markers. Treat diagnostic copies as restricted, with sampled records separate from durable audit. See [Melange OBS-v1](observability.md#task-observe).

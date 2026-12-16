@@ -51,3 +51,8 @@ Each record gives scope/status, alternatives and rationale, consequence, depende
 ## D-12: Deferred services and qualification
 
 **Status:** deferred/conditional; accountable architecture and platform owners open. **Scope:** every stage, W-019/W-020, T-N/T-H. Workflow may orchestrate idempotent recovery; Queue/K2 may carry derived wake-ups, KV only revision-qualified reconstructible cache, and D1 is an alternative storage design. None is commit or Watch authority without a new decision and proof; native gRPC and hotspot research remain optional after W-012 and do not gate W-018. Alternatives could add independent deployment or scale, but require ordering, retention, cost, authorization and failure evidence. Any proposed authority shift requires a new decision and regression of D-02/D-05/D-06 rather than silent expansion.
+
+<!-- OBS-v1 -->
+## Worker observability acceptance
+
+OBS-v1 is the portfolio development requirement. Retain stronger service-specific restrictions. Any prohibited signal needs a reviewed alternative with an owner, test receipt and review trigger. Existing proposed sink and release decisions keep their status. See [Melange OBS-v1](observability.md#dec-obs-v1).

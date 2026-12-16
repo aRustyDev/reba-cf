@@ -53,3 +53,8 @@ The source graph remains W-001 → parallel W-002/W-003 → W-004 → parallel W
 **During:** use bounded synthetic data and scoped permissions, record exact artifacts and independent receipts, observe correctness/latency/resource/cost without raw credentials or graph payloads. Stop and fence affected authority on scope or integrity failure; reconcile ambiguous writes. Each task's evidence is limited to its actual environment and operation. No performance or production recovery is inferred from local success.
 
 **After:** stop producers, drain and reconcile admitted/sealed work; preserve active cursors, recovery, audit and legal holds; revoke temporary credentials and independently read back scoped resources and access before permitted disposal. Keep live authority serving except during an explicitly fenced transfer. Record disposal unknown when not observable; empty logs/local deletion are not provider-side proof. Temporary fixture issuer belongs to T-A1 and is retired or confined to local after T-Q1 and independent hosted issuer qualification; direct test bypass belongs to T-G0 and retires from serving at T-Q1. T-Q2 owns shadow deployment and comparison harness; T-X verifies respective retirement conditions. T-S0 owns oracle fixtures until last regression consumer or a verified pinned replacement; every retirement needs owner and readback receipt.
+
+<!-- OBS-v1 -->
+## Worker observability acceptance
+
+For each applicable task, add the matching role check after working behavior and before refinement. Include independent evidence of success, fault, recovery, signal safety and cleanup. A failed observation holds the affected path. See [Melange OBS-v1](observability.md#task-observe).

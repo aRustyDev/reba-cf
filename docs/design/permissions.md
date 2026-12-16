@@ -42,3 +42,8 @@ For each PoC, Prototype, MVP, Production qualification and optional research sta
 During execution record bounded admitted work, credentials, revisions, independent receipts, resource identifiers and redacted evidence. Stop and fence on integrity, scope or authorization failure; reconcile ambiguous writes instead of assuming failure. Record any temporary work, owner and retirement condition. Preserve live cursors, recovery, audit and legal holds.
 
 After execution fence admission and unsent egress, drain and reconcile sealed writes, preserve required recovery/witness evidence, revoke temporary access, and independently read back scoped resources and credentials through supported interfaces. Remove disposable resources only after retention and holds allow it; document any provider deletion/readback gap. Empty logs or local cleanup do not prove provider-side deletion. If independent recovery, cleanup or deletion requires provider-only intervention, narrow or defer the affected capability rather than assume Support involvement.
+
+<!-- OBS-v1 -->
+## Worker observability acceptance
+
+Inventory the deployer, scoped observer, independent reviewer and sink custodian. Test intended query access and foreign denial, record sampling and retention, then restore grants and verify disposal. See [Melange OBS-v1](observability.md#task-observe).
