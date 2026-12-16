@@ -62,3 +62,8 @@ Compare a bounded Rust/Wasm evaluator hosted in TypeScript with a TypeScript eva
 ## Independent bootstrap and retirement
 
 A separately authenticated operator establishes account/tier and state backend, provisions isolated graph/control resources and private bindings, supplies scoped secrets, then runs synthetic smoke checks before enabling traffic. For rollback, fence admission, resolve in-flight writes and delivery, revoke scoped credentials, restore a verified authority and test fresh denial. For teardown, drain and reconcile, revoke access, remove temporary resources and independently read back supported deletion state. Exact actor permissions, provider APIs, quotas, secret recovery and deletion guarantees require account-specific self-service qualification. Where provider-only intervention is necessary, defer or narrow that capability; no Support dependency or provider-side disposal is assumed.
+
+<!-- OBS-v1 -->
+## Worker observability acceptance
+
+Each active role inherits the stage-specific signal contract and operation proof. Embedded work uses the serving host. Preserve explicitly disabled roles and document their activation gate. See [Melange OBS-v1](observability.md#task-observe).
